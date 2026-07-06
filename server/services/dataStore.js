@@ -12,6 +12,7 @@ const state = {
   stadiumMap: loadJson("stadium-map.json"),
   gates: loadJson("gates.json"),
   seatingZones: loadJson("seating-zones.json"),
+  restrooms: loadJson("restrooms.json"),
   transportSchedule: loadJson("transport-schedule.json"),
   crowdDensity: loadJson("crowd-density.json"),
   incidentLog: loadJson("incident-log.json"),

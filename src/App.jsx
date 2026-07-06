@@ -1,77 +1,68 @@
-import { useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { RoleSelector } from "./components/RoleSelector";
+import { AppControls } from "./components/AppControls";
 
-const roles = ["Fan", "Volunteer", "Organizer", "Venue Staff"];
+const FanDashboard = lazy(() => import("./pages/FanDashboard"));
+const VolunteerDashboard = lazy(() => import("./pages/VolunteerDashboard"));
+const OrganizerDashboard = lazy(() => import("./pages/OrganizerDashboard"));
+const VenueStaffDashboard = lazy(() => import("./pages/VenueStaffDashboard"));
+
+const ROLE_COMPONENTS = {
+  Fan: FanDashboard,
+  Volunteer: VolunteerDashboard,
+  Organizer: OrganizerDashboard,
+  "Venue Staff": VenueStaffDashboard
+};
+
+const roles = Object.keys(ROLE_COMPONENTS);
 
 export default function App() {
   const [role, setRole] = useState("Fan");
-  const [message, setMessage] = useState("");
-  const [response, setResponse] = useState("Ask a question to get started.");
-  const [loading, setLoading] = useState(false);
+  const [language, setLanguage] = useState("en");
+  const [fontScale, setFontScale] = useState(1);
+  const [accessibilityMode, setAccessibilityMode] = useState(false);
 
-  const askAssistant = async (event) => {
-    event.preventDefault();
-    const prompt = message.trim();
-    if (!prompt) {
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const apiResponse = await fetch("/api/assistant", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          role,
-          message: prompt,
-          language: "en",
-          sessionId: "demo-session"
-        })
-      });
-      const data = await apiResponse.json();
-      setResponse(data.reply || "No response available.");
-      setMessage("");
-    } catch (error) {
-      setResponse(`Request failed: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const Dashboard = ROLE_COMPONENTS[role];
+  const shellClassName = useMemo(
+    () => `app-shell${accessibilityMode ? " accessibility-mode" : ""}`,
+    [accessibilityMode]
+  );
 
   return (
-    <main className="app-shell">
-      <header>
+    <div className={shellClassName} style={{ "--font-scale": String(fontScale) }}>
+      <a className="skip-link" href="#role-dashboard">
+        Skip to dashboard content
+      </a>
+      <header className="hero-banner">
+        <p className="eyebrow">FIFA World Cup 2026</p>
         <h1>MatchDay Copilot</h1>
-        <p>GenAI-powered operations assistant for FIFA World Cup 2026 venues.</p>
+        <p>
+          A GenAI assistant for fans and operations teams to keep match-day movement, safety, and
+          facilities running smoothly.
+        </p>
       </header>
-      <section className="role-picker" aria-label="Role selection">
-        {roles.map((candidate) => (
-          <button
-            key={candidate}
-            className={candidate === role ? "active" : ""}
-            onClick={() => setRole(candidate)}
-            type="button"
-          >
-            {candidate}
-          </button>
-        ))}
-      </section>
-      <form className="chat-form" onSubmit={askAssistant}>
-        <label htmlFor="message">Ask the assistant</label>
-        <textarea
-          id="message"
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          rows={4}
-          placeholder="How do I get to Gate 12?"
-        />
-        <button disabled={loading} type="submit">
-          {loading ? "Thinking..." : "Send"}
-        </button>
-      </form>
-      <section aria-live="polite" className="response-panel">
-        <h2>Assistant response</h2>
-        <p>{response}</p>
-      </section>
-    </main>
+
+      <AppControls
+        accessibilityMode={accessibilityMode}
+        fontScale={fontScale}
+        language={language}
+        onAccessibilityToggle={() => setAccessibilityMode((value) => !value)}
+        onFontScaleChange={setFontScale}
+        onLanguageChange={setLanguage}
+      />
+
+      <RoleSelector activeRole={role} onRoleChange={setRole} roles={roles} />
+
+      <main id="role-dashboard" tabIndex={-1}>
+        <Suspense fallback={<p className="loading-state">Loading dashboard...</p>}>
+          <Dashboard
+            accessibilityMode={accessibilityMode}
+            language={language}
+            role={role}
+            sessionId={`session-${role.replace(/\s+/g, "-").toLowerCase()}`}
+          />
+        </Suspense>
+      </main>
+    </div>
   );
 }

@@ -1,15 +1,14 @@
 import { createMockReply } from "./mockResponder.js";
 
-const provider = (process.env.LLM_PROVIDER || "mock").toLowerCase();
-
-export async function runAssistant({ role, message, language, sessionId, action }) {
+export async function runAssistant({ role, message, language, sessionId, action, context }) {
+  const provider = (process.env.LLM_PROVIDER || "mock").toLowerCase();
   if (provider === "mock") {
-    return createMockReply({ role, message, language, sessionId, action });
+    return createMockReply({ role, message, language, sessionId, action, context });
   }
 
   if (provider === "openai") {
     if (!process.env.OPENAI_API_KEY) {
-      return createMockReply({ role, message, language, sessionId, action });
+      return createMockReply({ role, message, language, sessionId, action, context });
     }
     return {
       reply:
@@ -20,7 +19,7 @@ export async function runAssistant({ role, message, language, sessionId, action 
 
   if (provider === "anthropic") {
     if (!process.env.ANTHROPIC_API_KEY) {
-      return createMockReply({ role, message, language, sessionId, action });
+      return createMockReply({ role, message, language, sessionId, action, context });
     }
     return {
       reply:
@@ -29,5 +28,5 @@ export async function runAssistant({ role, message, language, sessionId, action 
     };
   }
 
-  return createMockReply({ role, message, language, sessionId, action });
+  return createMockReply({ role, message, language, sessionId, action, context });
 }

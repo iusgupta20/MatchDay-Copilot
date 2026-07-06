@@ -31,6 +31,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/assistant", assistantRouter);
 
 app.use((error, _req, res, _next) => {
+  void _next;
   res.status(500).json({ error: error.message || "Internal server error" });
 });
 

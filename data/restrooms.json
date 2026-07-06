@@ -1,0 +1,6 @@
+[
+  { "id": "R-A1", "zone": "A", "near": "Gate A", "accessible": true },
+  { "id": "R-B1", "zone": "B", "near": "Gate B", "accessible": false },
+  { "id": "R-C1", "zone": "C", "near": "Gate C", "accessible": true },
+  { "id": "R-D1", "zone": "D", "near": "Gate D", "accessible": true }
+]
