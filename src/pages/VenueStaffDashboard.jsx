@@ -10,14 +10,31 @@ const staffPrompts = [
 export default function VenueStaffDashboard({ role, language, sessionId, accessibilityMode }) {
   const { ask, loading, messages } = useAssistant({ role, language, sessionId, accessibilityMode });
 
+  const facilityMetrics = [
+    { label: "Water variance", value: "+38%", tone: "warn" },
+    { label: "Energy variance", value: "+9%", tone: "neutral" },
+    { label: "Cleaning queue", value: "5 pending", tone: "warn" },
+    { label: "Maintenance response", value: "11 min", tone: "good" }
+  ];
+
   return (
     <section className="dashboard" aria-label="Venue staff dashboard">
-      <div className="panel">
-        <h2>Venue staff assistant</h2>
+      <div className="panel panel-elevated">
+        <h2>Venue Facilities Control</h2>
         <p>
           Prioritize maintenance and cleaning actions, with sustainability nudges driven by mock
           facility sensor data.
         </p>
+
+        <div className="metrics-grid" aria-label="Facilities metrics">
+          {facilityMetrics.map((metric) => (
+            <article className={`metric-card ${metric.tone}`} key={metric.label}>
+              <p>{metric.label}</p>
+              <strong>{metric.value}</strong>
+            </article>
+          ))}
+        </div>
+
         <div className="quick-actions">
           {staffPrompts.map((prompt) => (
             <button key={prompt} onClick={() => ask({ message: prompt })} type="button">
@@ -25,6 +42,35 @@ export default function VenueStaffDashboard({ role, language, sessionId, accessi
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="panel-stack">
+        <section className="panel panel-elevated" aria-label="Maintenance queue">
+          <h3>Maintenance queue</h3>
+          <ul className="feed-list">
+            <li>
+              <span>Concourse East valve inspection</span>
+              <strong>high</strong>
+            </li>
+            <li>
+              <span>Restroom C2 deep clean cycle</span>
+              <strong>medium</strong>
+            </li>
+            <li>
+              <span>Hospitality lounge energy audit</span>
+              <strong>medium</strong>
+            </li>
+          </ul>
+        </section>
+
+        <section className="panel panel-elevated" aria-label="Sustainability nudges">
+          <h3>Sustainability nudges</h3>
+          <ul className="checklist">
+            <li>Stagger pressure-wash cycles outside peak windows.</li>
+            <li>Reduce HVAC setpoint in low-occupancy corridors.</li>
+            <li>Trigger smart irrigation hold for 90 minutes.</li>
+          </ul>
+        </section>
       </div>
 
       <ChatPanel

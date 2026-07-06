@@ -14,6 +14,13 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
   const [stepFreeOnly, setStepFreeOnly] = useState(false);
   const { ask, loading, messages } = useAssistant({ role, language, sessionId, accessibilityMode });
 
+  const fanKpis = [
+    { label: "Gate C density", value: "92%", tone: "warn" },
+    { label: "Recommended gate", value: "Gate D", tone: "good" },
+    { label: "Transit next arrival", value: "4 min", tone: "good" },
+    { label: "Accessible routes", value: "3 open", tone: "neutral" }
+  ];
+
   const requestRoute = async () => {
     await ask({
       message: `Plan my route to seating zone ${seatZone}`,
@@ -27,11 +34,25 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
 
   return (
     <section className="dashboard fan-dashboard" aria-label="Fan dashboard">
-      <div className="panel">
-        <h2>Fan Assistant</h2>
-        <p>
-          Multilingual support for wayfinding, accessibility, and crowd-aware gate recommendations.
-        </p>
+      <div className="panel panel-elevated">
+        <div className="panel-heading-row">
+          <div>
+            <h2>Fan Experience Console</h2>
+            <p>
+              Multilingual navigation, accessibility assistance, and real-time crowd intelligence.
+            </p>
+          </div>
+        </div>
+
+        <div className="metrics-grid" aria-label="Fan KPIs">
+          {fanKpis.map((kpi) => (
+            <article className={`metric-card ${kpi.tone}`} key={kpi.label}>
+              <p>{kpi.label}</p>
+              <strong>{kpi.value}</strong>
+            </article>
+          ))}
+        </div>
+
         <div className="quick-actions" aria-label="Fan quick questions">
           {fanPrompts[language].map((prompt) => (
             <button key={prompt} onClick={() => ask({ message: prompt })} type="button">
@@ -41,28 +62,48 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
         </div>
       </div>
 
-      <div className="panel route-planner">
-        <h3>Crowd-aware route planner</h3>
-        <label>
-          Seat zone
-          <select onChange={(event) => setSeatZone(event.target.value)} value={seatZone}>
-            <option value="A">Zone A</option>
-            <option value="B">Zone B</option>
-            <option value="C">Zone C</option>
-            <option value="D">Zone D</option>
-          </select>
-        </label>
-        <label className="inline-toggle">
-          <input
-            checked={stepFreeOnly}
-            onChange={(event) => setStepFreeOnly(event.target.checked)}
-            type="checkbox"
-          />
-          Step-free routes only
-        </label>
-        <button onClick={requestRoute} type="button">
-          Suggest least congested route
-        </button>
+      <div className="panel-stack">
+        <div className="panel route-planner panel-elevated">
+          <h3>Crowd-aware route planner</h3>
+          <label>
+            Seat zone
+            <select onChange={(event) => setSeatZone(event.target.value)} value={seatZone}>
+              <option value="A">Zone A</option>
+              <option value="B">Zone B</option>
+              <option value="C">Zone C</option>
+              <option value="D">Zone D</option>
+            </select>
+          </label>
+          <label className="inline-toggle">
+            <input
+              checked={stepFreeOnly}
+              onChange={(event) => setStepFreeOnly(event.target.checked)}
+              type="checkbox"
+            />
+            Step-free routes only
+          </label>
+          <button onClick={requestRoute} type="button">
+            Suggest least congested route
+          </button>
+        </div>
+
+        <aside className="panel panel-elevated" aria-label="Transit departures">
+          <h3>Transit departures</h3>
+          <ul className="feed-list">
+            <li>
+              <span>Metro Blue</span>
+              <strong>6 min</strong>
+            </li>
+            <li>
+              <span>Bus 22</span>
+              <strong>4 min</strong>
+            </li>
+            <li>
+              <span>Shuttle N1</span>
+              <strong>12 min</strong>
+            </li>
+          </ul>
+        </aside>
       </div>
 
       <ChatPanel

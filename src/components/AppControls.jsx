@@ -15,6 +15,11 @@ export function AppControls({
 }) {
   return (
     <section className="panel controls" aria-label="Global accessibility and language controls">
+      <header className="controls-header">
+        <h2>Global Controls</h2>
+        <p>Adjust fan language and accessibility behavior for the active experience.</p>
+      </header>
+
       <label>
         Fan language
         <select

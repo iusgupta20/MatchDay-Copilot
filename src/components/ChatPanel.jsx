@@ -26,7 +26,10 @@ export function ChatPanel({
 
   return (
     <section className="panel chat-panel" aria-label={ariaLabel}>
-      <h3>{title}</h3>
+      <header className="chat-header">
+        <h3>{title}</h3>
+        <span className="chat-state">{loading ? "AI analyzing..." : "AI ready"}</span>
+      </header>
       <div className="message-list" aria-live="polite">
         {messages.map((message) => (
           <article className={`message ${message.from}`} key={message.id}>

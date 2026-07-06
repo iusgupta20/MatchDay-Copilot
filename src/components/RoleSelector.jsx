@@ -1,4 +1,4 @@
-export function RoleSelector({ roles, activeRole, onRoleChange }) {
+export function RoleSelector({ roles, activeRole, onRoleChange, roleDescriptions }) {
   return (
     <section aria-label="Role selection" className="role-selector panel">
       <h2>Select your role</h2>
@@ -12,7 +12,8 @@ export function RoleSelector({ roles, activeRole, onRoleChange }) {
             role="radio"
             type="button"
           >
-            {role}
+            <span>{role}</span>
+            <small>{roleDescriptions[role]}</small>
           </button>
         ))}
       </div>
