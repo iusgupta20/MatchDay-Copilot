@@ -12,6 +12,7 @@ const fanPrompts = {
 export default function FanDashboard({ role, language, sessionId, accessibilityMode }) {
   const [seatZone, setSeatZone] = useState("A");
   const [stepFreeOnly, setStepFreeOnly] = useState(false);
+  const [lostItemNote, setLostItemNote] = useState("");
   const { ask, loading, messages } = useAssistant({ role, language, sessionId, accessibilityMode });
 
   const fanKpis = [
@@ -30,6 +31,50 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
         stepFreeOnly
       }
     });
+  };
+
+  const requestTransportation = async () => {
+    await ask({
+      message: "What is the fastest way out of the stadium and which parking lot has space?",
+      action: "transport",
+      context: {
+        gate: `Gate ${seatZone}`,
+        stepFreeOnly,
+        accessibilityMode
+      }
+    });
+  };
+
+  const requestBrief = async () => {
+    await ask({
+      message: "Give me a personalized pre-match brief",
+      action: "preMatchBrief",
+      context: {
+        seatZone,
+        stepFreeOnly
+      }
+    });
+  };
+
+  const requestReassurance = async () => {
+    await ask({
+      message: "Any nearby incident updates?",
+      action: "reassurance",
+      context: {
+        seatZone
+      }
+    });
+  };
+
+  const runLostItemMatch = async () => {
+    if (!lostItemNote.trim()) {
+      return;
+    }
+    await ask({
+      message: lostItemNote,
+      action: "lostItemMatch"
+    });
+    setLostItemNote("");
   };
 
   return (
@@ -59,6 +104,12 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
               {prompt}
             </button>
           ))}
+          <button onClick={requestBrief} type="button">
+            Personalized pre-match brief
+          </button>
+          <button onClick={requestReassurance} type="button">
+            Nearby incident reassurance
+          </button>
         </div>
       </div>
 
@@ -85,6 +136,9 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
           <button onClick={requestRoute} type="button">
             Suggest least congested route
           </button>
+          <button onClick={requestTransportation} type="button">
+            Fastest way out + parking availability
+          </button>
         </div>
 
         <aside className="panel panel-elevated" aria-label="Transit departures">
@@ -104,6 +158,33 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
             </li>
           </ul>
         </aside>
+      </div>
+
+      <div className="panel-stack">
+        <section className="panel panel-elevated" aria-label="Lost and found matching">
+          <h3>Lost and found matching</h3>
+          <textarea
+            onChange={(event) => setLostItemNote(event.target.value)}
+            placeholder="Describe your lost item, color, and where you last saw it"
+            rows={3}
+            value={lostItemNote}
+          />
+          <button onClick={runLostItemMatch} type="button">
+            Match against found-items log
+          </button>
+        </section>
+
+        <section className="panel panel-elevated" aria-label="Post-incident updates">
+          <h3>Post-incident reassurance</h3>
+          <ul className="checklist">
+            <li>Receive calm multilingual status notices for nearby incidents.</li>
+            <li>Get clear guidance on route continuity and safe alternatives.</li>
+            <li>Avoid uncertainty during operational disruptions.</li>
+          </ul>
+          <button onClick={requestReassurance} type="button">
+            Generate reassurance notice
+          </button>
+        </section>
       </div>
 
       <ChatPanel

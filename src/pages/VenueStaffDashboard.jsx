@@ -41,6 +41,27 @@ export default function VenueStaffDashboard({ role, language, sessionId, accessi
               {prompt}
             </button>
           ))}
+          <button
+            onClick={() => ask({ message: "Run sustainability anomaly scan", action: "sustainabilityScan" })}
+            type="button"
+          >
+            Run sustainability anomaly scan
+          </button>
+          <button
+            onClick={() =>
+              ask({
+                message: "Best transport flow for post-match service teams",
+                action: "transport",
+                context: {
+                  gate: "Gate C",
+                  accessibilityMode
+                }
+              })
+            }
+            type="button"
+          >
+            Transport flow recommendation
+          </button>
         </div>
       </div>
 

@@ -14,6 +14,9 @@ const state = {
   seatingZones: loadJson("seating-zones.json"),
   restrooms: loadJson("restrooms.json"),
   transportSchedule: loadJson("transport-schedule.json"),
+  parkingLots: loadJson("parking-lots.json"),
+  foundItems: loadJson("found-items.json"),
+  weatherForecast: loadJson("weather-forecast.json"),
   crowdDensity: loadJson("crowd-density.json"),
   incidentLog: loadJson("incident-log.json"),
   sensors: loadJson("sensors.json")

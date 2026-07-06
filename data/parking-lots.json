@@ -1,0 +1,6 @@
+[
+  { "lot": "P1 North", "availableSpots": 42, "walkToGateMin": 9, "accessibleSpots": 8, "nearGate": "Gate A" },
+  { "lot": "P2 East", "availableSpots": 6, "walkToGateMin": 6, "accessibleSpots": 1, "nearGate": "Gate B" },
+  { "lot": "P3 South", "availableSpots": 88, "walkToGateMin": 11, "accessibleSpots": 16, "nearGate": "Gate C" },
+  { "lot": "P4 West", "availableSpots": 21, "walkToGateMin": 7, "accessibleSpots": 6, "nearGate": "Gate D" }
+]

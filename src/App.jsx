@@ -257,6 +257,7 @@ export default function App() {
         <Suspense fallback={<p className="loading-state">Loading dashboard...</p>}>
           <Dashboard
             accessibilityMode={accessibilityMode}
+            guestProfile={guestProfile}
             language={language}
             role={role}
             sessionId={`${activeSessionId}-${role.replace(/\s+/g, "-").toLowerCase()}`}

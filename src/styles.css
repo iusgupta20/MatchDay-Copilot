@@ -451,6 +451,14 @@ h3 {
   background: linear-gradient(120deg, var(--primary), var(--accent));
 }
 
+.route-planner button + button {
+  margin-left: 0.4rem;
+}
+
+.route-planner button {
+  margin-top: 0.45rem;
+}
+
 .chat-panel {
   display: grid;
   gap: 0.75rem;

@@ -1,4 +1,23 @@
 [
-  { "zone": "Concourse East", "metric": "water", "value": "138% of baseline", "status": "anomaly" },
-  { "zone": "Hospitality Lounge", "metric": "energy", "value": "109% of baseline", "status": "normal" }
+  {
+    "zone": "Concourse East",
+    "metric": "water",
+    "value": "138% of baseline",
+    "status": "anomaly",
+    "deltaPct": 38
+  },
+  {
+    "zone": "Hospitality Lounge",
+    "metric": "energy",
+    "value": "109% of baseline",
+    "status": "normal",
+    "deltaPct": 9
+  },
+  {
+    "zone": "Zone C Food Court",
+    "metric": "waste",
+    "value": "147% of baseline",
+    "status": "anomaly",
+    "deltaPct": 47
+  }
 ]
