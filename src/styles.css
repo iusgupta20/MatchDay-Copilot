@@ -585,6 +585,25 @@ h3 {
   color: var(--ink-700);
 }
 
+.suggestion-row {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.suggestion-chip {
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgb(8 94 85 / 26%);
+  background: rgb(234 247 243 / 86%);
+  font-size: 0.86rem;
+}
+
+.suggestion-chip:hover {
+  background: rgb(223 243 236 / 96%);
+}
+
 button,
 textarea,
 select,

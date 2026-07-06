@@ -9,11 +9,14 @@ function getSessionCache(sessionId) {
   return sessionCaches.get(sessionId);
 }
 
-function createMessage(from, text) {
+function createMessage(from, text, options = {}) {
   return {
     id: `${from}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     from,
-    text
+    text,
+    reasoning: options.reasoning,
+    payload: options.payload,
+    suggestions: options.suggestions || []
   };
 }
 
@@ -34,7 +37,11 @@ export function useAssistant({ role, language, sessionId, accessibilityMode }) {
       setMessages((current) => [
         ...current,
         createMessage("user", message),
-        createMessage("assistant", `${cached.reply} (cached)`)
+        createMessage("assistant", `${cached.reply} (cached)`, {
+          reasoning: cached.meta?.why,
+          payload: cached.payload,
+          suggestions: cached.meta?.suggestions
+        })
       ]);
       return cached;
     }
@@ -64,7 +71,14 @@ export function useAssistant({ role, language, sessionId, accessibilityMode }) {
       }
 
       cache.set(cacheKey, data);
-      setMessages((current) => [...current, createMessage("assistant", data.reply)]);
+      setMessages((current) => [
+        ...current,
+        createMessage("assistant", data.reply, {
+          reasoning: data.meta?.why,
+          payload: data.payload,
+          suggestions: data.meta?.suggestions
+        })
+      ]);
       return data;
     } catch (error) {
       setMessages((current) => [

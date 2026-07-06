@@ -163,6 +163,197 @@ function buildSustainabilitySummary(snapshot) {
   };
 }
 
+function buildCongestionForecast(snapshot, context) {
+  const focusGate = context?.gate || "Gate C";
+  const gate = snapshot.crowdDensity.find((item) => item.gate === focusGate) || snapshot.crowdDensity[0];
+  const growthPerMin = gate.gate === "Gate C" ? 1.8 : gate.gate === "Gate B" ? 1.3 : 0.9;
+  const minutesToFull = Math.max(1, Math.round((100 - gate.capacityPct) / growthPerMin));
+  const projected = Math.min(100, Math.round(gate.capacityPct + growthPerMin * 12));
+
+  return {
+    text: `Forecast: ${gate.gate} is projected to reach ~${projected}% in 12 minutes and full saturation in about ${minutesToFull} minutes if current inflow continues.`,
+    payload: {
+      gate: gate.gate,
+      currentPct: gate.capacityPct,
+      projected12MinPct: projected,
+      minutesToFull
+    }
+  };
+}
+
+function buildVolunteerQueue(snapshot) {
+  const recent = snapshot.incidentLog.slice(-5);
+  const queue = recent.map((incident, index) => {
+    const priority = incident.urgency === "high" ? "P1" : incident.type === "medical" ? "P1" : "P2";
+    const reason =
+      incident.type === "medical"
+        ? "Medical response requires immediate lane clearing and medic escort"
+        : incident.type === "facilities"
+          ? "Facilities issue in active fan area can cascade into safety risk"
+          : "Recent repeat reports elevate local risk level";
+
+    return {
+      rank: index + 1,
+      priority,
+      task: `${incident.type} support at ${incident.location}`,
+      reason
+    };
+  });
+
+  return {
+    text: `Priority queue generated with ${queue.length} active tasks. Highest urgency items are placed first with reasons.`,
+    payload: queue
+  };
+}
+
+function explainRecommendation(role, action, text) {
+  if (action === "predictCongestion") {
+    return "This projection uses current gate occupancy and a conservative inflow trend to estimate near-future saturation.";
+  }
+  if (action === "volunteerQueue") {
+    return "Priorities are based on incident urgency, type, and repeat-signal risk in recent activity.";
+  }
+  if (action === "sustainabilityScan") {
+    return "Anomalies are ranked by baseline delta percentage and mapped to metric-specific intervention playbooks.";
+  }
+  if (action === "transport") {
+    return "Transport choice balances shortest departure wait, parking availability, and accessibility constraints.";
+  }
+  if (role === "Fan" && action === "route") {
+    return "Route recommendation minimizes gate congestion while honoring seat zone and step-free filters.";
+  }
+  return `Recommendation is grounded in current mock operations data and role context. Basis: ${text.slice(0, 90)}...`;
+}
+
+function inferAction(role, action, message) {
+  if (action && action !== "chat") {
+    return action;
+  }
+
+  const lower = message.toLowerCase();
+
+  if (role === "Fan") {
+    if (lower.includes("seat") || lower.includes("route") || lower.includes("gate")) {
+      return "route";
+    }
+    if (lower.includes("parking") || lower.includes("metro") || lower.includes("shuttle") || lower.includes("fastest way out")) {
+      return "transport";
+    }
+    if (lower.includes("lost") || lower.includes("wallet") || lower.includes("phone") || lower.includes("bag")) {
+      return "lostItemMatch";
+    }
+    if (lower.includes("brief") || lower.includes("today") || lower.includes("arrival")) {
+      return "preMatchBrief";
+    }
+    if (lower.includes("incident") || lower.includes("safe") || lower.includes("reassurance")) {
+      return "reassurance";
+    }
+  }
+
+  if (role === "Volunteer") {
+    if (lower.includes("queue") || lower.includes("priorit")) {
+      return "volunteerQueue";
+    }
+    if (lower.includes("log") || lower.includes("report") || lower.includes("incident")) {
+      return "logIncident";
+    }
+  }
+
+  if (role === "Organizer") {
+    if (lower.includes("predict") || lower.includes("forecast")) {
+      return "predictCongestion";
+    }
+    if (lower.includes("transport") || lower.includes("egress") || lower.includes("parking")) {
+      return "transport";
+    }
+    if (lower.includes("summary") || lower.includes("status")) {
+      return "summary";
+    }
+  }
+
+  if (role === "Venue Staff") {
+    if (lower.includes("sustainability") || lower.includes("water") || lower.includes("energy") || lower.includes("waste")) {
+      return "sustainabilityScan";
+    }
+    if (lower.includes("transport") || lower.includes("egress")) {
+      return "transport";
+    }
+  }
+
+  return "chat";
+}
+
+function buildSuggestions(role, action) {
+  if (role === "Fan") {
+    if (action === "route") {
+      return [
+        "Show me a step-free route option",
+        "Is my target gate crowded right now?",
+        "What is the fastest way out after the match?"
+      ];
+    }
+    if (action === "transport") {
+      return [
+        "Which parking lot currently has the most space?",
+        "Best metro or shuttle option from my gate?",
+        "Give me post-match traffic avoidance tips"
+      ];
+    }
+    if (action === "lostItemMatch") {
+      return [
+        "Search lost and found for a black backpack",
+        "Where is the lost and found desk?",
+        "How long are found items retained?"
+      ];
+    }
+  }
+
+  if (role === "Volunteer") {
+    if (action === "volunteerQueue") {
+      return [
+        "Generate queue only for medical incidents",
+        "Show escalation path for top task",
+        "Create shift handoff summary"
+      ];
+    }
+    return [
+      "How do I respond to a medical emergency?",
+      "Where is lost and found?",
+      "Generate my prioritized volunteer queue"
+    ];
+  }
+
+  if (role === "Organizer") {
+    if (action === "predictCongestion") {
+      return [
+        "Predict congestion for Gate B",
+        "What staffing changes prevent overflow?",
+        "Generate live ops summary now"
+      ];
+    }
+    return [
+      "Predict congestion for Gate C",
+      "Suggest volunteer redeployment",
+      "Best transport routing for post-match dispersal"
+    ];
+  }
+
+  if (role === "Venue Staff") {
+    return [
+      "Run sustainability anomaly scan",
+      "Show facility-related incidents",
+      "Recommend highest-priority maintenance tasks"
+    ];
+  }
+
+  return ["Show a live summary", "What should we do next?", "Give me detailed recommendations"];
+}
+
+function withDetail(text, role, action) {
+  const opener = role === "Fan" ? "Fan guidance" : role === "Organizer" ? "Operations guidance" : "Assistant guidance";
+  return `${opener}: ${text}\n\nNext best step: ${buildSuggestions(role, action)[0]}.`;
+}
+
 function handleFanFlow({ snapshot, message, language, action, context }) {
   const lower = message.toLowerCase();
   const requestedGate = detectGate(message);
@@ -306,37 +497,56 @@ export function createMockReply({ role, message, language, action, sessionId, co
   const snapshot = getDataSnapshot();
   let text = resolveText(language, "fallback");
   let payload = null;
+  const resolvedAction = action || "chat";
+  const effectiveAction = inferAction(role, resolvedAction, message);
 
   if (role === "Fan") {
-    text = handleFanFlow({ snapshot, message, language, action, context: context || {} });
+    text = handleFanFlow({ snapshot, message, language, action: effectiveAction, context: context || {} });
   } else if (role === "Volunteer") {
-    const volunteerResult = handleVolunteerFlow({ message, action, language });
-    text = volunteerResult.text;
-    payload = volunteerResult.payload;
+    if (effectiveAction === "volunteerQueue") {
+      const queue = buildVolunteerQueue(snapshot);
+      text = queue.text;
+      payload = queue.payload;
+    } else {
+      const volunteerResult = handleVolunteerFlow({ message, action: effectiveAction, language });
+      text = volunteerResult.text;
+      payload = volunteerResult.payload;
+    }
   } else if (role === "Organizer") {
-    if (action === "transport") {
+    if (effectiveAction === "transport") {
       text = buildTransportationAdvice({ snapshot, role, context: context || {}, message });
+    } else if (effectiveAction === "predictCongestion") {
+      const forecast = buildCongestionForecast(snapshot, context || {});
+      text = forecast.text;
+      payload = forecast.payload;
     } else {
       text = buildOpsSummary(snapshot);
     }
   } else if (role === "Venue Staff") {
-    if (action === "sustainabilityScan") {
+    if (effectiveAction === "sustainabilityScan") {
       const summary = buildSustainabilitySummary(snapshot);
       text = summary.text;
       payload = summary.payload;
-    } else if (action === "transport") {
+    } else if (effectiveAction === "transport") {
       text = buildTransportationAdvice({ snapshot, role, context: context || {}, message });
     } else {
       text = handleVenueFlow(snapshot, message);
     }
   }
 
+  const why = explainRecommendation(role, effectiveAction, text);
+  const suggestions = buildSuggestions(role, effectiveAction);
+  const detailedText = withDetail(text, role, effectiveAction);
+
   const response = {
-    reply: text,
+    reply: detailedText,
     payload,
     meta: {
       provider: "mock",
-      cache: "miss"
+      cache: "miss",
+      why,
+      suggestions,
+      action: effectiveAction
     }
   };
   setCached(sessionId, cacheKey, response);
