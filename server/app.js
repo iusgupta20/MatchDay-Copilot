@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
+import rateLimit from "express-rate-limit";
 import assistantRouter from "./routes/assistant.js";
 
 const app = express();
@@ -23,6 +24,15 @@ app.use(
   })
 );
 app.use(express.json({ limit: "64kb" }));
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+app.use("/api", apiLimiter);
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, provider: process.env.LLM_PROVIDER || "mock" });

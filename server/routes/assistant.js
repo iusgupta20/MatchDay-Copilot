@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { buildPrompt } from "../services/promptBuilder.js";
 import { runAssistant } from "../services/llm.js";
-import { sanitizeInput } from "../utils/validation.js";
+import { sanitizeContext, sanitizeInput } from "../utils/validation.js";
 
 const router = express.Router();
 
@@ -18,7 +18,7 @@ const assistantSchema = z.object({
   role: z.enum(["Fan", "Volunteer", "Organizer", "Venue Staff"]),
   message: z.string().min(1).max(500),
   language: z.enum(["en", "es", "fr", "ar"]).default("en"),
-  sessionId: z.string().max(80).default("anonymous"),
+  sessionId: z.string().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/).default("anonymous"),
   action: z.string().max(50).optional(),
   context: z.record(z.any()).optional()
 });
@@ -28,7 +28,8 @@ router.post("/", limiter, async (req, res, next) => {
     const parsed = assistantSchema.parse({
       ...req.body,
       message: sanitizeInput(req.body?.message),
-      sessionId: sanitizeInput(req.body?.sessionId || "anonymous")
+      sessionId: sanitizeInput(req.body?.sessionId || "anonymous"),
+      context: sanitizeContext(req.body?.context)
     });
     const prompt = buildPrompt(parsed);
     const reply = await runAssistant({ ...parsed, prompt });
