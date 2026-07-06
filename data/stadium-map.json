@@ -1,0 +1,9 @@
+{
+  "venue": "Metropolitan Stadium 2026",
+  "zones": [
+    { "id": "A", "name": "North Bowl" },
+    { "id": "B", "name": "East Concourse" },
+    { "id": "C", "name": "South Plaza" },
+    { "id": "D", "name": "West Terrace" }
+  ]
+}

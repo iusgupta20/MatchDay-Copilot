@@ -1,0 +1,78 @@
+:root {
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  color: #f7f8f8;
+  background: radial-gradient(circle at top right, #1d5f4d 0%, #0e2821 45%, #071611 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app-shell {
+  width: min(920px, 100% - 2rem);
+  margin: 2rem auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.role-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #80d7a0;
+  background: #114334;
+  color: #eefaf2;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  cursor: pointer;
+}
+
+button.active,
+button:hover {
+  background: #1f765b;
+}
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ffd87a;
+  outline-offset: 2px;
+}
+
+.chat-form,
+.response-panel {
+  background: rgb(7 25 20 / 70%);
+  border: 1px solid rgb(153 230 194 / 30%);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  margin: 0.5rem 0 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid #4a7a68;
+  background: #0f3329;
+  color: #f7f8f8;
+  padding: 0.7rem;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    width: min(100% - 1rem, 100%);
+    margin: 1rem auto;
+  }
+}

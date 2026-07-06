@@ -1,0 +1,6 @@
+[
+  { "gate": "Gate A", "capacityPct": 56, "stepFree": true },
+  { "gate": "Gate B", "capacityPct": 84, "stepFree": false },
+  { "gate": "Gate C", "capacityPct": 92, "stepFree": true },
+  { "gate": "Gate D", "capacityPct": 47, "stepFree": true }
+]

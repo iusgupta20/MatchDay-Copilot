@@ -1,0 +1,18 @@
+[
+  {
+    "id": "INC-0001",
+    "timestamp": "2026-07-06T10:20:00.000Z",
+    "type": "medical",
+    "location": "Section B",
+    "urgency": "high",
+    "suggestedAction": "Dispatch medics and clear lane"
+  },
+  {
+    "id": "INC-0002",
+    "timestamp": "2026-07-06T10:25:00.000Z",
+    "type": "facilities",
+    "location": "Restroom C2",
+    "urgency": "medium",
+    "suggestedAction": "Send cleaning crew"
+  }
+]

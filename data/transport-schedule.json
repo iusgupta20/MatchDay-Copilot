@@ -1,0 +1,5 @@
+[
+  { "line": "Metro Blue", "nextArrivalMin": 6, "station": "Stadium Central" },
+  { "line": "Bus 22", "nextArrivalMin": 4, "station": "West Terrace" },
+  { "line": "Shuttle N1", "nextArrivalMin": 12, "station": "North Bowl" }
+]

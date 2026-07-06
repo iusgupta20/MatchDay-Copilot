@@ -1,0 +1,6 @@
+[
+  { "zone": "A", "primaryGate": "Gate A", "fallbackGates": ["Gate D"] },
+  { "zone": "B", "primaryGate": "Gate B", "fallbackGates": ["Gate C"] },
+  { "zone": "C", "primaryGate": "Gate C", "fallbackGates": ["Gate D"] },
+  { "zone": "D", "primaryGate": "Gate D", "fallbackGates": ["Gate A"] }
+]

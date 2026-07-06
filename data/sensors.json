@@ -1,0 +1,4 @@
+[
+  { "zone": "Concourse East", "metric": "water", "value": "138% of baseline", "status": "anomaly" },
+  { "zone": "Hospitality Lounge", "metric": "energy", "value": "109% of baseline", "status": "normal" }
+]

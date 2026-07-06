@@ -1,0 +1,6 @@
+[
+  { "gate": "Gate A", "zone": "North Bowl", "stepFree": true },
+  { "gate": "Gate B", "zone": "East Concourse", "stepFree": false },
+  { "gate": "Gate C", "zone": "South Plaza", "stepFree": true },
+  { "gate": "Gate D", "zone": "West Terrace", "stepFree": true }
+]
