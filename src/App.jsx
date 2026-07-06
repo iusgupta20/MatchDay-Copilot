@@ -30,12 +30,34 @@ const STATUS_TILES = [
 
 const roles = Object.keys(ROLE_COMPONENTS);
 
+function isValidUserId(value) {
+  return /^[a-zA-Z0-9_-]{4,24}$/.test(value);
+}
+
+function readGuestProfile() {
+  try {
+    const raw = localStorage.getItem("matchday-guest-profile");
+    if (!raw) {
+      return null;
+    }
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [role, setRole] = useState("Fan");
   const [language, setLanguage] = useState("en");
   const [fontScale, setFontScale] = useState(1);
   const [accessibilityMode, setAccessibilityMode] = useState(false);
   const [clock, setClock] = useState(new Date());
+  const [userId, setUserId] = useState(() => localStorage.getItem("matchday-user-id") || "");
+  const [guestProfile, setGuestProfile] = useState(() => readGuestProfile());
+  const [loginDraft, setLoginDraft] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [guestError, setGuestError] = useState("");
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 1000);
@@ -47,6 +69,108 @@ export default function App() {
     () => `app-shell${accessibilityMode ? " accessibility-mode" : ""}`,
     [accessibilityMode]
   );
+
+  const handleLogin = (event) => {
+    event.preventDefault();
+    const trimmed = loginDraft.trim();
+    if (!isValidUserId(trimmed)) {
+      setLoginError("Use 4-24 characters: letters, numbers, _ or -");
+      return;
+    }
+    localStorage.setItem("matchday-user-id", trimmed);
+    localStorage.removeItem("matchday-guest-profile");
+    setUserId(trimmed);
+    setGuestProfile(null);
+    setGuestError("");
+    setLoginError("");
+    setLoginDraft("");
+  };
+
+  const handleGuestAccess = () => {
+    setGuestError("");
+    if (!navigator.geolocation) {
+      setGuestError("Location is not supported on this device/browser.");
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        const payload = {
+          lat: Number(latitude.toFixed(5)),
+          lng: Number(longitude.toFixed(5)),
+          accuracyM: Math.round(accuracy),
+          capturedAt: new Date().toISOString()
+        };
+
+        const sessionId = `guest_${String(Math.abs(Math.round(latitude * 1000)))}_${String(Math.abs(Math.round(longitude * 1000)))}`;
+        const profile = { ...payload, sessionId };
+
+        localStorage.setItem("matchday-guest-profile", JSON.stringify(profile));
+        localStorage.removeItem("matchday-user-id");
+        setGuestProfile(profile);
+        setUserId("");
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        setGuestError("Location permission is required to use the app without ID.");
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0
+      }
+    );
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem("matchday-user-id");
+    localStorage.removeItem("matchday-guest-profile");
+    setUserId("");
+    setGuestProfile(null);
+  };
+
+  const activeSessionId =
+    userId || guestProfile?.sessionId || `anon-${role.replace(/\s+/g, "-").toLowerCase()}`;
+
+  if (!userId && !guestProfile) {
+    return (
+      <div className={shellClassName} style={{ "--font-scale": String(fontScale) }}>
+        <section className="panel login-gate" aria-label="Unique ID login">
+          <p className="eyebrow">MATCHDAY ACCESS</p>
+          <h1>Sign in with your unique ID</h1>
+          <p className="hero-copy">
+            Enter your unique event ID to open role-based stadium copilots. This ID is used as your
+            per-session cache identity.
+          </p>
+          <form className="login-form" onSubmit={handleLogin}>
+            <label htmlFor="unique-id">Unique ID</label>
+            <input
+              id="unique-id"
+              onChange={(event) => setLoginDraft(event.target.value)}
+              placeholder="Example: FAN_2048"
+              value={loginDraft}
+            />
+            {loginError ? <p className="error-text">{loginError}</p> : null}
+            <button type="submit">Enter MatchDay Copilot</button>
+          </form>
+
+          <div className="login-divider" aria-hidden="true">
+            <span>OR</span>
+          </div>
+
+          <button className="secondary-action" disabled={locating} onClick={handleGuestAccess} type="button">
+            {locating ? "Requesting location access..." : "Use without ID (location required)"}
+          </button>
+          {guestError ? <p className="error-text">{guestError}</p> : null}
+          <p className="login-hint">Allowed pattern: 4-24 characters, letters, numbers, _ or -.</p>
+          <p className="login-hint">Without ID, location permission is mandatory for access.</p>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className={shellClassName} style={{ "--font-scale": String(fontScale) }}>
@@ -90,6 +214,36 @@ export default function App() {
         ))}
       </section>
 
+      <section className="top-meta-grid">
+        <div className="panel top-right-role" aria-label="Role section top right">
+          <RoleSelector
+            activeRole={role}
+            onRoleChange={setRole}
+            roleDescriptions={ROLE_DESCRIPTIONS}
+            roles={roles}
+            compact
+          />
+        </div>
+
+        <div className="panel session-card" aria-label="Current login identity">
+          <p className="session-label">Logged in as</p>
+          <p className="session-id">{userId || "Guest access"}</p>
+          {guestProfile ? (
+            <dl className="guest-data">
+              <dt>Latitude</dt>
+              <dd>{guestProfile.lat}</dd>
+              <dt>Longitude</dt>
+              <dd>{guestProfile.lng}</dd>
+              <dt>Accuracy</dt>
+              <dd>{guestProfile.accuracyM}m</dd>
+            </dl>
+          ) : null}
+          <button onClick={handleSignOut} type="button">
+            {guestProfile ? "Exit guest mode" : "Switch unique ID"}
+          </button>
+        </div>
+      </section>
+
       <AppControls
         accessibilityMode={accessibilityMode}
         fontScale={fontScale}
@@ -99,20 +253,13 @@ export default function App() {
         onLanguageChange={setLanguage}
       />
 
-      <RoleSelector
-        activeRole={role}
-        onRoleChange={setRole}
-        roleDescriptions={ROLE_DESCRIPTIONS}
-        roles={roles}
-      />
-
       <main id="role-dashboard" tabIndex={-1} className="dashboard-stage">
         <Suspense fallback={<p className="loading-state">Loading dashboard...</p>}>
           <Dashboard
             accessibilityMode={accessibilityMode}
             language={language}
             role={role}
-            sessionId={`session-${role.replace(/\s+/g, "-").toLowerCase()}`}
+            sessionId={`${activeSessionId}-${role.replace(/\s+/g, "-").toLowerCase()}`}
           />
         </Suspense>
       </main>

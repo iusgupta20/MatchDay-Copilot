@@ -176,6 +176,56 @@ h3 {
   padding: 1rem;
 }
 
+.top-meta-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.top-right-role {
+  justify-self: end;
+  width: 100%;
+}
+
+.session-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+}
+
+.session-label {
+  margin: 0;
+  color: var(--ink-700);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+
+.session-id {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.22rem;
+}
+
+.guest-data {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 0.45rem;
+}
+
+.guest-data dt {
+  color: var(--ink-700);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.guest-data dd {
+  margin: 0;
+  font-weight: 700;
+}
+
 .panel-elevated {
   background: var(--panel-strong);
 }
@@ -237,6 +287,23 @@ h3 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.6rem;
+}
+
+.role-selector.compact {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.role-selector.compact .role-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.role-selector.compact .role-pill {
+  padding: 0.5rem;
+}
+
+.role-selector.compact .role-pill span {
+  font-size: 0.98rem;
 }
 
 .role-pill {
@@ -436,7 +503,8 @@ h3 {
 button,
 textarea,
 select,
-input[type="range"] {
+input[type="range"],
+input {
   font: inherit;
 }
 
@@ -468,6 +536,15 @@ button:disabled {
 textarea,
 select {
   width: 100%;
+}
+
+input {
+  width: 100%;
+  border-radius: 0.8rem;
+  border: 1px solid rgb(7 92 83 / 20%);
+  color: var(--ink-900);
+  background: rgb(251 255 254 / 92%);
+  padding: 0.65rem;
 }
 
 textarea {
@@ -505,6 +582,70 @@ textarea {
   border-radius: 0.8rem;
   background: var(--panel);
   border: 1px solid var(--panel-border);
+}
+
+.login-gate {
+  width: min(720px, 100%);
+  margin: 10vh auto 0;
+  background:
+    linear-gradient(112deg, rgb(11 106 98 / 96%), rgb(9 75 80 / 88%)),
+    linear-gradient(0deg, #204e52, #204e52);
+  color: #f7fffd;
+}
+
+.login-form {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.login-divider {
+  margin: 0.9rem 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.login-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgb(226 247 240 / 40%);
+}
+
+.login-divider span {
+  padding: 0 0.55rem;
+  position: relative;
+  background: rgb(13 95 90 / 95%);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.secondary-action {
+  width: 100%;
+  background: linear-gradient(145deg, #fee7c1, #f3cf95);
+}
+
+.login-form label {
+  font-weight: 700;
+}
+
+.login-form input {
+  background: rgb(255 255 255 / 92%);
+}
+
+.error-text {
+  margin: 0;
+  color: #ffd8b2;
+  font-weight: 700;
+}
+
+.login-hint {
+  margin: 0.7rem 0 0;
+  color: rgb(233 252 245 / 88%);
+  font-size: 0.9rem;
 }
 
 .sr-only {
@@ -554,6 +695,14 @@ textarea {
   .panel-stack {
     grid-template-columns: 1fr;
   }
+
+  .top-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-selector.compact .role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 700px) {
@@ -573,6 +722,10 @@ textarea {
   }
 
   .role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-selector.compact .role-grid {
     grid-template-columns: 1fr;
   }
 
