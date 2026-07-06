@@ -11,6 +11,7 @@ const quickGuides = [
 export default function VolunteerDashboard({ role, language, sessionId, accessibilityMode }) {
   const [incidentNote, setIncidentNote] = useState("");
   const [lastIncident, setLastIncident] = useState(null);
+  const [taskQueue, setTaskQueue] = useState([]);
   const { ask, loading, messages } = useAssistant({ role, language, sessionId, accessibilityMode });
 
   const shiftCards = [
@@ -49,6 +50,18 @@ export default function VolunteerDashboard({ role, language, sessionId, accessib
               {guide}
             </button>
           ))}
+          <button
+            onClick={async () => {
+              const result = await ask({
+                message: "Generate my prioritized volunteer tasks",
+                action: "volunteerQueue"
+              });
+              setTaskQueue(result?.payload || []);
+            }}
+            type="button"
+          >
+            Build AI-prioritized queue
+          </button>
         </div>
       </div>
 
@@ -97,6 +110,22 @@ export default function VolunteerDashboard({ role, language, sessionId, accessib
               <strong>Code Clean</strong>
             </li>
           </ul>
+
+          {taskQueue.length > 0 ? (
+            <div className="queue-wrap" aria-label="AI prioritized queue">
+              <h4>AI-prioritized queue</h4>
+              <ul className="queue-list">
+                {taskQueue.map((task) => (
+                  <li key={`${task.rank}-${task.task}`}>
+                    <p>
+                      {task.rank}. [{task.priority}] {task.task}
+                    </p>
+                    <small>{task.reason}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </aside>
       </div>
 

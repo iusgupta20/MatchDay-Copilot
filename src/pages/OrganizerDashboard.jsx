@@ -1,8 +1,10 @@
 import { ChatPanel } from "../components/ChatPanel";
 import { useAssistant } from "../hooks/useAssistant";
+import { useState } from "react";
 
 export default function OrganizerDashboard({ role, language, sessionId, accessibilityMode }) {
   const { ask, loading, messages } = useAssistant({ role, language, sessionId, accessibilityMode });
+  const [forecast, setForecast] = useState(null);
 
   const commandKpis = [
     { label: "Gate C pressure", value: "92%", tone: "warn" },
@@ -32,11 +34,36 @@ export default function OrganizerDashboard({ role, language, sessionId, accessib
           <button onClick={() => ask({ message: "Generate live ops summary", action: "summary" })} type="button">
             Refresh running summary
           </button>
+          <button
+            onClick={async () => {
+              const result = await ask({
+                message: "Predict congestion at Gate C",
+                action: "predictCongestion",
+                context: { gate: "Gate C" }
+              });
+              setForecast(result?.payload || null);
+            }}
+            type="button"
+          >
+            Predict gate congestion
+          </button>
           <button onClick={() => ask({ message: "What are the top risks right now?" })} type="button">
             Assess top risks
           </button>
           <button onClick={() => ask({ message: "Where should I redeploy volunteers now?" })} type="button">
             Suggest redeployment
+          </button>
+          <button
+            onClick={() =>
+              ask({
+                message: "Best transport routing for post-match dispersal",
+                action: "transport",
+                context: { gate: "Gate C", accessibilityMode }
+              })
+            }
+            type="button"
+          >
+            Transport recommendation
           </button>
         </div>
       </div>
@@ -67,6 +94,14 @@ export default function OrganizerDashboard({ role, language, sessionId, accessib
             <li>Move 2 volunteers from Zone A to Section B.</li>
             <li>Push fan notification for alternate entrance routes.</li>
           </ul>
+          {forecast ? (
+            <div className="forecast-card" aria-label="Predictive congestion result">
+              <p>Forecasted gate: {forecast.gate}</p>
+              <p>Current load: {forecast.currentPct}%</p>
+              <p>12-min projection: {forecast.projected12MinPct}%</p>
+              <p>Estimated time to saturation: {forecast.minutesToFull} min</p>
+            </div>
+          ) : null}
         </section>
       </div>
 

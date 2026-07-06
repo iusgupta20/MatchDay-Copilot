@@ -1,7 +1,7 @@
-export function RoleSelector({ roles, activeRole, onRoleChange, roleDescriptions }) {
+export function RoleSelector({ roles, activeRole, onRoleChange, roleDescriptions, compact = false }) {
   return (
-    <section aria-label="Role selection" className="role-selector panel">
-      <h2>Select your role</h2>
+    <section aria-label="Role selection" className={compact ? "role-selector compact" : "role-selector panel"}>
+      <h2>{compact ? "Role" : "Select your role"}</h2>
       <div className="role-grid" role="radiogroup" aria-label="User role">
         {roles.map((role) => (
           <button
@@ -13,7 +13,7 @@ export function RoleSelector({ roles, activeRole, onRoleChange, roleDescriptions
             type="button"
           >
             <span>{role}</span>
-            <small>{roleDescriptions[role]}</small>
+            {!compact ? <small>{roleDescriptions[role]}</small> : null}
           </button>
         ))}
       </div>

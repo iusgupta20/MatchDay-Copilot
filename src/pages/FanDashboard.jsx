@@ -9,7 +9,7 @@ const fanPrompts = {
   ar: ["كيف أصل إلى البوابة 12؟", "أين أقرب دورة مياه مهيأة؟", "هل البوابة C مزدحمة؟"]
 };
 
-export default function FanDashboard({ role, language, sessionId, accessibilityMode }) {
+export default function FanDashboard({ role, language, sessionId, accessibilityMode, guestProfile }) {
   const [seatZone, setSeatZone] = useState("A");
   const [stepFreeOnly, setStepFreeOnly] = useState(false);
   const [lostItemNote, setLostItemNote] = useState("");
@@ -28,7 +28,8 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
       action: "route",
       context: {
         seatZone,
-        stepFreeOnly
+        stepFreeOnly,
+        origin: guestProfile ? { lat: guestProfile.lat, lng: guestProfile.lng } : undefined
       }
     });
   };
@@ -40,7 +41,8 @@ export default function FanDashboard({ role, language, sessionId, accessibilityM
       context: {
         gate: `Gate ${seatZone}`,
         stepFreeOnly,
-        accessibilityMode
+        accessibilityMode,
+        origin: guestProfile ? { lat: guestProfile.lat, lng: guestProfile.lng } : undefined
       }
     });
   };
