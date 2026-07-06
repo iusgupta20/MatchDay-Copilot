@@ -200,6 +200,16 @@ export default function App() {
             <p className="hero-side-label">Current mode</p>
             <p className="hero-mode">{role}</p>
             <p className="hero-mode-caption">{ROLE_DESCRIPTIONS[role]}</p>
+
+            <div className="hero-role-selector" aria-label="Role section top right">
+              <RoleSelector
+                activeRole={role}
+                onRoleChange={setRole}
+                roleDescriptions={ROLE_DESCRIPTIONS}
+                roles={roles}
+                compact
+              />
+            </div>
           </aside>
         </div>
       </header>
@@ -214,34 +224,22 @@ export default function App() {
         ))}
       </section>
 
-      <section className="top-meta-grid">
-        <div className="panel top-right-role" aria-label="Role section top right">
-          <RoleSelector
-            activeRole={role}
-            onRoleChange={setRole}
-            roleDescriptions={ROLE_DESCRIPTIONS}
-            roles={roles}
-            compact
-          />
-        </div>
-
-        <div className="panel session-card" aria-label="Current login identity">
-          <p className="session-label">Logged in as</p>
-          <p className="session-id">{userId || "Guest access"}</p>
-          {guestProfile ? (
-            <dl className="guest-data">
-              <dt>Latitude</dt>
-              <dd>{guestProfile.lat}</dd>
-              <dt>Longitude</dt>
-              <dd>{guestProfile.lng}</dd>
-              <dt>Accuracy</dt>
-              <dd>{guestProfile.accuracyM}m</dd>
-            </dl>
-          ) : null}
-          <button onClick={handleSignOut} type="button">
-            {guestProfile ? "Exit guest mode" : "Switch unique ID"}
-          </button>
-        </div>
+      <section className="panel session-card" aria-label="Current login identity">
+        <p className="session-label">Logged in as</p>
+        <p className="session-id">{userId || "Guest access"}</p>
+        {guestProfile ? (
+          <dl className="guest-data">
+            <dt>Latitude</dt>
+            <dd>{guestProfile.lat}</dd>
+            <dt>Longitude</dt>
+            <dd>{guestProfile.lng}</dd>
+            <dt>Accuracy</dt>
+            <dd>{guestProfile.accuracyM}m</dd>
+          </dl>
+        ) : null}
+        <button onClick={handleSignOut} type="button">
+          {guestProfile ? "Exit guest mode" : "Switch unique ID"}
+        </button>
       </section>
 
       <AppControls

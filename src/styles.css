@@ -176,22 +176,16 @@ h3 {
   padding: 1rem;
 }
 
-.top-meta-grid {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: 1rem;
-  align-items: stretch;
-}
-
-.top-right-role {
-  justify-self: end;
-  width: 100%;
-}
-
 .session-card {
   display: grid;
   gap: 0.5rem;
   align-content: center;
+}
+
+.hero-role-selector {
+  margin-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 20%);
+  padding-top: 0.65rem;
 }
 
 .session-label {
@@ -295,7 +289,7 @@ h3 {
 }
 
 .role-selector.compact .role-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .role-selector.compact .role-pill {
@@ -304,6 +298,22 @@ h3 {
 
 .role-selector.compact .role-pill span {
   font-size: 0.98rem;
+}
+
+.hero-role-selector .role-selector.compact h2 {
+  font-size: 0.9rem;
+  color: rgb(231 251 245 / 90%);
+  margin-bottom: 0.25rem;
+}
+
+.hero-role-selector .role-selector.compact .role-pill {
+  background: rgb(255 255 255 / 13%);
+  color: #eefbf7;
+  border-color: rgb(255 255 255 / 30%);
+}
+
+.hero-role-selector .role-selector.compact .role-pill.active {
+  background: linear-gradient(125deg, #f1974f, #5ea656 52%, #11a49b);
 }
 
 .role-pill {
@@ -508,6 +518,73 @@ h3 {
   background: rgb(255 241 227 / 82%);
 }
 
+.why-block {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed rgb(7 93 84 / 18%);
+}
+
+.why-block summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.why-block p {
+  margin: 0.32rem 0 0;
+  color: var(--ink-700);
+}
+
+.forecast-card {
+  margin-top: 0.7rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgb(7 98 90 / 20%);
+  background: rgb(238 251 246 / 88%);
+  padding: 0.58rem;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.forecast-card p {
+  margin: 0;
+  color: var(--ink-900);
+}
+
+.queue-wrap {
+  margin-top: 0.8rem;
+  border-top: 1px solid rgb(9 95 86 / 16%);
+  padding-top: 0.65rem;
+}
+
+.queue-wrap h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.queue-list {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.queue-list li {
+  border-radius: 0.65rem;
+  border: 1px solid rgb(8 95 86 / 18%);
+  background: rgb(244 251 248 / 86%);
+  padding: 0.5rem;
+}
+
+.queue-list li p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.queue-list li small {
+  color: var(--ink-700);
+}
+
 button,
 textarea,
 select,
@@ -701,10 +778,6 @@ textarea {
   }
 
   .panel-stack {
-    grid-template-columns: 1fr;
-  }
-
-  .top-meta-grid {
     grid-template-columns: 1fr;
   }
 
