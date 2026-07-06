@@ -26,4 +26,37 @@ describe("POST /api/assistant", () => {
     expect(response.status).toBe(400);
     expect(response.body.error).toBe("Invalid request");
   });
+
+  it("creates a structured incident entry in volunteer log flow", async () => {
+    const response = await request(app)
+      .post("/api/assistant")
+      .send({
+        role: "Volunteer",
+        message: "Urgent medical issue near Gate A",
+        language: "en",
+        sessionId: "volunteer-test",
+        action: "logIncident"
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.payload.id).toMatch(/^INC-/);
+    expect(response.body.payload.type).toBe("medical");
+  });
+
+  it("returns cache hit metadata for repeated identical requests", async () => {
+    const payload = {
+      role: "Fan",
+      message: "Is Gate C crowded?",
+      language: "en",
+      sessionId: "cache-session"
+    };
+
+    const first = await request(app).post("/api/assistant").send(payload);
+    const second = await request(app).post("/api/assistant").send(payload);
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(first.body.meta.cache).toBe("miss");
+    expect(second.body.meta.cache).toBe("hit");
+  });
 });
