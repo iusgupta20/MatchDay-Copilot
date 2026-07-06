@@ -46,6 +46,23 @@ function readGuestProfile() {
   }
 }
 
+function maskUserId(value) {
+  if (!value) {
+    return "Guest access";
+  }
+  if (value.length <= 4) {
+    return `${value[0] || "*"}***`;
+  }
+  return `${value.slice(0, 2)}***${value.slice(-2)}`;
+}
+
+function maskCoordinate(value) {
+  if (typeof value !== "number") {
+    return "--";
+  }
+  return `${value.toFixed(2)}**`;
+}
+
 export default function App() {
   const [role, setRole] = useState("Fan");
   const [language, setLanguage] = useState("en");
@@ -226,15 +243,16 @@ export default function App() {
 
       <section className="panel session-card" aria-label="Current login identity">
         <p className="session-label">Logged in as</p>
-        <p className="session-id">{userId || "Guest access"}</p>
+        <p className="session-id">{maskUserId(userId)}</p>
+        <p className="sensitive-note">Sensitive values are masked for safety.</p>
         {guestProfile ? (
           <dl className="guest-data">
             <dt>Latitude</dt>
-            <dd>{guestProfile.lat}</dd>
+            <dd>{maskCoordinate(guestProfile.lat)}</dd>
             <dt>Longitude</dt>
-            <dd>{guestProfile.lng}</dd>
+            <dd>{maskCoordinate(guestProfile.lng)}</dd>
             <dt>Accuracy</dt>
-            <dd>{guestProfile.accuracyM}m</dd>
+            <dd>{Math.max(10, guestProfile.accuracyM)}m</dd>
           </dl>
         ) : null}
         <button onClick={handleSignOut} type="button">
